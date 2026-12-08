@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ソフトテニス全小予選結果ポータル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#eef2ec; --surface:#ffffff; --surface2:#f4f7f2; --ink:#16241c; --muted:#5b6b60; --line:#d7e0d5;
+    --green:#0e6b45; --green-deep:#0a3d2a; --green-soft:#e2efe4; --lime:#c8d93a;
+    --amber:#9a5b00; --amber-bg:#fdf0d3; --gray-bg:#e8ebe8; --gray-ink:#4c5a50;
+    --orange:#9a3d12; --orange-bg:#fde8d8; --blue:#1d4f7a; --blue-bg:#ddebf6;
+    --shadow:0 1px 2px rgba(10,40,25,.06),0 8px 24px rgba(10,40,25,.06);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1511; --surface:#1a231c; --surface2:#212d23; --ink:#e9f0e8; --muted:#a7b8a9; --line:#334336;
+      --green:#4fc98d; --green-deep:#0a3d2a; --green-soft:#1e3a29; --lime:#c8d93a;
+      --amber:#f0b95a; --amber-bg:#3d2f10; --gray-bg:#2a332b; --gray-ink:#b9c6ba;
+      --orange:#f2a06e; --orange-bg:#3d2412; --blue:#8fc3ee; --blue-bg:#1c3448;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.65;font-size:15px}
+  a{color:var(--green)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--green-deep);color:#eef5ee;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 88% 18%, rgba(200,217,58,.28) 0 34px, transparent 35px),
+    radial-gradient(circle at 88% 18%, transparent 0 33px, rgba(255,255,255,.35) 34px 35px, transparent 36px);
+    pointer-events:none}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--lime) 0 56px,#fff 56px 60px)}
+  .hero-in{padding:30px 0 34px;position:relative}
+  .hero .kicker{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.14em;color:var(--lime);margin:0 0 8px}
+  .hero h1{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:clamp(26px,5.4vw,42px);line-height:1.25;margin:0 0 6px}
+  .hero h1 .thin{font-weight:700;font-size:.62em;display:block;color:#cfe3d2;margin-top:6px;letter-spacing:.02em}
+  .hero .lead{max-width:640px;color:#d7e6d8;margin:10px 0 0;font-size:14.5px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .meta-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500}
+  .meta-chip b{color:#fff}
+  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .hero-links a{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0a3d2a;font-weight:700;font-size:13.5px;text-decoration:none;border-radius:8px;padding:9px 14px;min-height:40px}
+  .hero-links a.ghost{background:transparent;color:#eef5ee;border:1px solid rgba(255,255,255,.45)}
+  .hero-links a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-22px 0 0;position:relative;z-index:2}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;box-shadow:var(--shadow);text-align:left;cursor:pointer;font:inherit;color:var(--ink);width:100%}
+  .stat .num{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:30px;line-height:1}
+  .stat .lbl{font-size:12.5px;font-weight:700;margin-top:5px;display:flex;align-items:center;gap:6px}
+  .stat .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .stat[aria-pressed="true"]{outline:2.5px solid var(--green);outline-offset:-1px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .dot-ok{background:#1d9e62}.dot-pend{background:#e0a100}.dot-none{background:#8a968c}.dot-check{background:#e06a1f}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  .criteria{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .criteria b{color:var(--ink)}
+  .criteria ul{margin:6px 0 0;padding-left:18px}
+  .criteria li{margin:2px 0}
+
+  /* ---------- controls ---------- */
+  .controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
+  .controls .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .search{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+  .search input{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;width:100%;padding:9px 0;outline:none}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chip[aria-pressed="true"]{background:var(--green-deep);color:#fff;border-color:var(--green-deep)}
+  @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{background:var(--green);color:#08130c;border-color:var(--green)} }
+  .count-line{font-size:13px;color:var(--muted);margin:10px 2px 0}
+  .count-line b{color:var(--ink)}
+
+  /* ---------- cards ---------- */
+  section.region{margin:26px 0 6px}
+  section.region h2{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:19px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+  section.region h2 .rcount{font-size:12.5px;color:var(--muted);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+  @media(max-width:380px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+  .card.confirmed{border-top:4px solid #1d9e62}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .pref{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:21px;line-height:1.2}
+  .badge{flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .b-ok{background:#dff3e4;color:#0b5c33}.b-pend{background:var(--amber-bg);color:var(--amber)}.b-none{background:var(--gray-bg);color:var(--gray-ink)}.b-check{background:var(--orange-bg);color:var(--orange)}
+  @media (prefers-color-scheme: dark){ .b-ok{background:#173d27;color:#7fe0a8} }
+  .tname{font-size:13.5px;font-weight:700;line-height:1.5}
+  .kv{font-size:13px;color:var(--muted);display:grid;gap:3px}
+  .kv b{color:var(--ink);font-weight:700}
+  .reps{background:var(--surface2);border-radius:10px;padding:9px 11px;font-size:13px}
+  .reps .rt{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+  .reps p{margin:1px 0}
+  .evidence{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+  .card .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+  .btn{display:inline-flex;align-items:center;gap:5px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:13px;border-radius:8px;padding:8px 13px;min-height:38px}
+  .btn.sub{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn:focus-visible,.chip:focus-visible,.stat:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  .nolink{font-size:12.5px;color:var(--muted)}
+
+  .empty{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--muted);margin-top:16px}
+
+  /* ---------- notes ---------- */
+  .notes{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:30px 0 10px}
+  .notes h2{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:17px;margin:0 0 8px}
+  .notes h3{font-size:14px;margin:16px 0 4px}
+  .notes p,.notes li{font-size:13.5px;color:var(--muted)}
+  .notes p b,.notes li b{color:var(--ink)}
+  .notes ul{margin:4px 0;padding-left:18px}
+  footer{padding:18px 0 30px;color:var(--muted);font-size:12.5px;text-align:center}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <p class="kicker">第43回 全日本小学生ソフトテニス選手権大会</p>
+    <h1>都道府県予選 結果リンク集<span class="thin">47都道府県の予選結果を、公式本文で確認できたものから順にまとめています</span></h1>
+    <p class="lead">全国大会は2027年3月25日〜28日、千葉県千葉市で開催（団体戦＋個人戦ダブルス）。予選の時期や大会名は県ごとに大きく異なります。各県の結果ページへのリンクと、確認状況をステータス付きで掲載しています。</p>
+    <div class="meta-row">
+      <span class="meta-chip">📅 全国大会 <b>2027年3月25日（木）〜28日（日）</b></span>
+      <span class="meta-chip">📍 <b>千葉県千葉市</b></span>
+      <span class="meta-chip">調査日 <b>2026年12月8日</b></span>
+    </div>
+    <div class="hero-links">
+      <a href="https://jsta.or.jp/wp-content/uploads/2026/06/2026_A15_10b.pdf" target="_blank" rel="noopener">全国大会要項（日本ソフトテニス連盟 PDF）↗</a>
+      <a class="ghost" href="#list">47県の一覧を見る ↓</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="list">
+  <div class="stats" role="group" aria-label="ステータス別件数（押すと絞り込み）">
+    <button class="stat" data-status-filter="確認済み" aria-pressed="false"><div class="num">5</div><div class="lbl"><span class="dot dot-ok"></span>確認済み</div><div class="sub">公式本文で第43回向けと確認</div></button>
+    <button class="stat" data-status-filter="結果未掲載" aria-pressed="false"><div class="num">17</div><div class="lbl"><span class="dot dot-pend"></span>結果未掲載</div><div class="sub">予選は確認、結果の掲載待ち</div></button>
+    <button class="stat" data-status-filter="要確認" aria-pressed="false"><div class="num">22</div><div class="lbl"><span class="dot dot-check"></span>要確認</div><div class="sub">候補はあるが確定根拠が不足</div></button>
+    <button class="stat" data-status-filter="情報未発見" aria-pressed="false"><div class="num">3</div><div class="lbl"><span class="dot dot-none"></span>情報未発見</div><div class="sub">予選情報自体が見つからず</div></button>
+  </div>
+
+  <div class="criteria">
+    <b>確認の基準：</b>各県連盟の公式サイト・公式SNSの結果ページや結果PDFの<b>本文を実際に開き</b>、大会名・日付が第43回向けと一致したものだけを「確認済み」としています。
+    <ul>
+      <li>検索結果の見出しだけでは「確認済み」にしません。URLは推測で作っていません。</li>
+      <li>集約サイトやクラブSNSは開催事実の裏取りにのみ使い、確定の根拠にはしていません。</li>
+      <li>対象外：第25回 全国小学生ソフトテニス大会（2026年3月・白子）、第42回全日本、全国小学生選抜大会。「全日本小学生」と「全国小学生」は別大会です。</li>
+    </ul>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <label class="search">🔍<input id="q" type="search" placeholder="県名・大会名・選手名で検索" aria-label="検索"></label>
+    </div>
+    <div class="row" style="margin-top:8px" id="regionChips" role="group" aria-label="地域で絞り込み">
+      <button class="chip" data-region="all" aria-pressed="true">全国</button>
+      <button class="chip" data-region="北海道・東北" aria-pressed="false">北海道・東北</button>
+      <button class="chip" data-region="関東" aria-pressed="false">関東</button>
+      <button class="chip" data-region="中部・北陸" aria-pressed="false">中部・北陸</button>
+      <button class="chip" data-region="近畿" aria-pressed="false">近畿</button>
+      <button class="chip" data-region="中国・四国" aria-pressed="false">中国・四国</button>
+      <button class="chip" data-region="九州・沖縄" aria-pressed="false">九州・沖縄</button>
+    </div>
+    <p class="count-line" id="countLine"></p>
+  </div>
+
+  <div id="sections"></div>
+  <div class="empty" id="emptyBox">条件に合う都道府県がありません。検索語や絞り込みを変えてみてください。</div>
+
+  <div class="notes">
+    <h2>読むときの注意</h2>
+    <p><b>予選の時期は県ごとにバラバラです。</b>第43回は従来の夏開催から2027年3月開催へ移ったため、春（4〜5月）に選考した県と、秋〜冬（9〜12月）に予選会を開いた県が混在しています。大会名も「第43回全日本小学生選手権大会 県予選会」という専用名の県もあれば、「県小学生選手権大会（兼 全日本予選）」「秋季大会（兼 全日本予選）」「インドア大会（兼 全日本予選）」のように既存大会が兼ねる県もあります。</p>
+    <h3>近畿は選考方法が未確定です</h3>
+    <p>近畿6府県（三重を除く滋賀・京都・大阪・兵庫・奈良・和歌山）には専用の予選がなく、5月の県小学生選手権大会が選考の有力候補ですが、2026年の結果文書・要項には「全日本への出場」の言及が一切ありません（前年は明記がありました）。推定のまま「確認済み」にはせず、すべて「要確認」としています。県連盟への確認か、2027年1〜2月の代表発表待ちが必要です（全国大会の申込期日は2027年2月4日）。</p>
+    <h3>「全日本小学生」と「全国小学生」の取り違えに注意</h3>
+    <p>名称が似た別大会があり、県連盟の公式文書内でも併記・食い違いが見られます（宮城・福島・大分など）。このページでは日付・会場・要項の3点で照合しています。大分は12月20日の県予選会の正式名が資料ごとに異なるため、開催後に再判定します。</p>
+    <h3>次に更新されそうな県</h3>
+    <ul>
+      <li><b>12月中旬以降：</b>11月28日〜12月6日に予選を行った茨城・栃木・群馬・埼玉・千葉・東京・福岡・佐賀・熊本・宮崎・鹿児島・静岡は、公式結果の掲載確認で「確認済み」が増える見込みです。</li>
+      <li><b>山形・長崎・石川：</b>結果の内容自体は判明していますが、公式結果PDF／大会記録ページを直接開けていないため「要確認」です。開ければ格上げできます。</li>
+      <li><b>新潟</b>（男子12月19日）、<b>愛知</b>（12月の県大会）、<b>愛媛</b>（12月26日）、<b>大分</b>（12月20日）は開催・結果掲載後に再確認します。</li>
+      <li><b>青森・山梨・三重</b>は予選そのものの存在・日程から再確認が必要です。</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="wrap">調査：2026年12月8日 ／ 出典は各カードのリンク先（県連盟公式サイト・公式SNS等）<br>このページは調査時点のスナップショットです。最新の結果は各県連盟の公式発表をご確認ください。</footer>
+
+<script>
+var REGIONS = ["北海道・東北","関東","中部・北陸","近畿","中国・四国","九州・沖縄"];
+var DATA = [
+ {pref:"北海道",region:"北海道・東北",status:"確認済み",tname:"第23回北海道小学生秋季選手権 兼 第43回全日本ソフトテニス選手権大会予選会",date:"2026年10月3日〜4日",venue:"サン・スポーツランド美唄",reps:[["男子優勝","村上・安藤（比布）"],["女子優勝","石沢・山田（寿都）"]],evidence:"公式要項PDFに「2027年3月25日〜28日 千葉県千葉市で開催される『第43回全日本小学生ソフトテニス選手権大会』への出場権を付与する」と明記。結果は連盟公式Instagramの投稿で確認（公式サイトの結果PDFではありません）。",links:[["結果を見る（公式Instagram）","https://www.instagram.com/p/DeStq5wEz4r/"]]},
+ {pref:"青森",region:"北海道・東北",status:"情報未発見",tname:"第43回全日本小学生大会青森県予選会",date:"日程未定",venue:"おいらせいちょう公園",reps:[],evidence:"公式日程表に「未定 第43回全日本小学生大会青森県予選会」と記載。開催の有無・結果とも未確認です。",links:[["公式日程表（PDF）","https://soft-tennis.com/aomori/files/2026_kennai_schedule.pdf"]]},
+ {pref:"岩手",region:"北海道・東北",status:"要確認",tname:"第43回岩手県小学生選手権 兼 全日本小学生選手権県予選",date:"2026年5月9日",venue:"北上市和賀川グリーンパーク",reps:[],evidence:"クラブ投稿のチラシに同大会名・日付を確認。県連盟公式の結果ページ／PDFは見つかっていません。",links:[["県連盟 要項ページ","https://iwatesofttennis.com/guideline/"]]},
+ {pref:"宮城",region:"北海道・東北",status:"要確認",tname:"全日本小学生選手権予選会",date:"2026年10月12日",venue:"仙台市青葉山公園",reps:[],evidence:"県連盟の日程PDFに同大会名・日付を記載。ただし別文書では同日が「全国小学生ソフトテニス大会宮城県予選会」と記載され、大会名が一致しないため要確認です。",links:[["県連盟サイト","https://softtennis-miyagi.com/"]]},
+ {pref:"秋田",region:"北海道・東北",status:"確認済み",tname:"全県小学生選手権 兼 全日本大会予選会（令和8年度秋田県小学生ソフトテニス選手権大会）",date:"2026年9月26日",venue:"大館市高館公園",reps:[["男子1部優勝","畠山和真・小玉純生"],["女子1部優勝","市村果穂・富山刹那"]],evidence:"連盟の日程ページに「全県小学生選手権兼全日本大会予選会」「9月26日」と記載。結果PDF冒頭に「令和8年度秋田県小学生ソフトテニス選手権大会成績（R8.9.26）」とあります。",links:[["結果PDF（公式）","https://akita-jst.com/img/file222.pdf"]]},
+ {pref:"山形",region:"北海道・東北",status:"要確認",tname:"小嶋源吉旗争奪 令和8年度県小学生選手権 兼 全日本小学生選手権山形県予選",date:"2026年10月24日",venue:"鶴岡市小真木原",reps:[["男子優勝","對馬倖・渋谷俊太"],["女子優勝","高山明羽・色摩琴葉"]],evidence:"公式要項PDFに「男女上位各4ペアを令和9年3月25日〜28日 千葉県千葉市で開催される全日本小学生ソフトテニス選手権大会に山形県代表として推薦する」と明記。ただし結果本文は集約サイトで確認したもので、公式結果PDFを開けていないため要確認です。",links:[["結果まとめ（集約サイト）","https://www.sportzorg24.tv/soft-tennis-yamagata-senshuken-all-japan-2026/"]]},
+ {pref:"福島",region:"北海道・東北",status:"要確認",tname:"第37回福島県小学生選手権大会（兼 全日本一次選考会）→最終選考会",date:"一次 2026年5月3日／最終 5月6日（11月1日に二次選考会の投稿あり）",venue:"",reps:[],evidence:"多段階選考で、11月1日の大会の位置づけが確定できませんでした。外部の大会情報では同日を「第26回全国小学生大会予選会」と記載し食い違います。",links:[["県連盟 大会要項カテゴリ","https://softtennis-fukushima.com/category/02_program/"]]},
+ {pref:"茨城",region:"関東",status:"結果未掲載",tname:"第43回全日本小学生ソフトテニス選手権大会 茨城県予選会",date:"2026年11月28日",venue:"",reps:[],evidence:"クラブSNSで実施を確認。県連盟サイトで見つかるのは第25回全国大会予選（2025年）のPDFのみで、本予選の公式結果は未掲載です。",links:[]},
+ {pref:"栃木",region:"関東",status:"結果未掲載",tname:"第43回全日本小学生ソフトテニス選手権大会 栃木県最終予選会",date:"2026年11月29日",venue:"益子町南運動公園",reps:[["男子1位","原田・別符"],["男子2位","西川・大森"],["男子3位","永沼・森"]],evidence:"結果表の写真付きSNS投稿に大会名・日付と「全国大会は2027年3月25〜28日 千葉」の記載を確認（男子分のみ）。公式結果は未掲載です。",links:[["参考：結果表写真（Threads）","https://www.threads.com/@romipii6681/post/DgUO__oEpvR"]]},
+ {pref:"群馬",region:"関東",status:"結果未掲載",tname:"群馬県小学生選手権 兼 第43回全日本小学生選手権大会 群馬県1次予選会／2次予選会",date:"1次 2026年11月3日／2次 11月29日",venue:"高崎市上並榎庭球場",reps:[],evidence:"公式行事一覧PDFに両予選の日付・会場を明記。クラブ投稿で実施を確認。公式結果は未掲載です。",links:[]},
+ {pref:"埼玉",region:"関東",status:"結果未掲載",tname:"全日本小学生ソフトテニス選手権大会 県予選会",date:"2026年11月28日（予備日12月5日）",venue:"熊谷さくら運動公園",reps:[],evidence:"小学生連盟の日程ページに「11月28日 全日本小学生ソフトテニス選手権大会県予選会 熊谷さくら（予備12/05）」と記載。公式結果は未掲載です。",links:[]},
+ {pref:"千葉",region:"関東",status:"結果未掲載",tname:"千葉県小学生選手権大会（兼 全日本小学生大会予選）",date:"2026年11月29日",venue:"フクダ電子ヒルスコート",reps:[],evidence:"県連盟の大会日程PDFに「千葉県小学生選手権大会 フクヒル 全日本小学生大会予選を兼ねる」と記載。公式結果は未掲載です。",links:[]},
+ {pref:"東京",region:"関東",status:"結果未掲載",tname:"2026 全日本小学生ソフトテニス選手権大会 東京都予選会",date:"2026年12月6日",venue:"稲城市北緑地公園",reps:[],evidence:"大会チラシに大会名・日付を確認。開催直後のため公式結果は未掲載です。",links:[]},
+ {pref:"神奈川",region:"関東",status:"要確認",tname:"県選手権（11月3日）／団体戦（11月8日）※第43回向け予選会名は未確認",date:"県選手権 2026年11月3日",venue:"南毛利コート",reps:[["県選手権 高学年男子優勝","神蔵・上野"],["県選手権 高学年女子優勝","渡邊・小野田"]],evidence:"公式ブログで県選手権の結果を確認。ただし注記は「ベスト4はケンコーカップ全国大会に神奈川県選抜Aとして出場」で全日本への言及がなく、代表決定方法自体が不明なため要確認です。",links:[["参考：県選手権結果ブログ","http://kanagawajrsofttennis.blog.fc2.com/"]]},
+ {pref:"新潟",region:"中部・北陸",status:"要確認",tname:"県インドア小学生大会 兼 全日本大会予選会",date:"女子 2026年12月5日／男子 12月19日（予定）",venue:"",reps:[["女子3位","井本小陽・梅田莉央（クラブ投稿のみ）"]],evidence:"連盟日程に両日程を明記。連盟の結果ページには令和7年度分のみ掲載で、令和8年度分は未掲載です。男子終了後に再確認します。",links:[["連盟 結果ページ","https://nsta-ngt.sakura.ne.jp/result.html"]]},
+ {pref:"富山",region:"中部・北陸",status:"要確認",tname:"第43回富山県小学生ソフトテニス選手権大会",date:"2026年秋頃と推定",venue:"",reps:[],evidence:"小学校ブログに同大会名の受賞記載あり。連盟の結果は未確認で、優勝ペアも未確認です。",links:[["連盟トップ","http://softtennis-toyama.com/"]]},
+ {pref:"石川",region:"中部・北陸",status:"要確認",tname:"石川県小学生ソフトテニスインドア大会（回数表記：第23回／連盟トップは第18回と食い違い）",date:"2026年11月21日",venue:"こまつドーム",reps:[["男子優勝","耕田瑛太・原田結伍"],["女子優勝","森川來愛・今川紗良"]],evidence:"集約サイト本文に「ベスト4のペアは全日本小学生ソフトテニス選手権大会（2027年3月・千葉市）の石川県代表」と記載。連盟トップにも大会と結果リンクがありますが、連盟結果PDFの本文を開けていないため要確認です。",links:[["結果まとめ（集約サイト）","https://www.sportzorg24.tv/soft-tennis-ishikawa-shogakusei-indoor-2026/"],["連盟トップ","https://www.soft-tennis.com/ishikawa/"]]},
+ {pref:"福井",region:"中部・北陸",status:"要確認",tname:"第37回県小学生選手権大会（と思われる。選考大会は未特定）",date:"男子 2026年6月6日／女子 6月13日",venue:"古城ドーム",reps:[],evidence:"令和8年度事業計画PDFに同大会と「第43回 全日本小学生選手権大会 千葉県千葉市 25〜28」の記載あり。ただし同大会が第43回予選である旨の明記がないため要確認です。",links:[["連盟 小学生ページ","https://www.soft-tennis.com/fukui/elementaryschool.html"]]},
+ {pref:"山梨",region:"中部・北陸",status:"情報未発見",tname:"—",date:"",venue:"",reps:[],evidence:"連盟の公式サイト・予選情報が見つかりませんでした。予選そのものの存在・日程から再確認が必要です。",links:[]},
+ {pref:"長野",region:"中部・北陸",status:"要確認",tname:"全日本小学生選手権長野県予選（7月5日）／全日本小学生選手権大会（ダブルス）県予選（10月24日）",date:"7月5日 松本市浅間温泉／10月24日 塩尻中央",venue:"",reps:[],evidence:"行事予定表に両大会の記載あり。2大会の関係（団体戦予選と個人戦予選か、一次・二次か）は不明です。",links:[]},
+ {pref:"岐阜",region:"中部・北陸",status:"確認済み",tname:"県小学生学年別秋季大会／全日本小学生選手権大会及び東海小学生インドア大会予選",date:"2026年10月17日",venue:"TYKテニスフィールド（多治見市）",reps:[["男子1位","篠田桔平・高尾怜和"],["女子1位","大澤遥乃・石原未結"]],evidence:"連盟公式の結果ページの大会名に「全日本小学生選手権大会及び東海小学生インドア大会予選」と明記。「※上位各4ペアが予選通過」とあります。",links:[["結果一覧（連盟公式）","https://www.gifusofttennis.com/youkou/details/kekka/?id=1396"]]},
+ {pref:"静岡",region:"中部・北陸",status:"結果未掲載",tname:"全日本小学生選手権 一次予選／二次予選",date:"一次 2026年11月29日／二次 12月5日",venue:"",reps:[],evidence:"連盟の令和8年度大会予定表に一次・二次予選の記載あり。二次予選直後のため掲載待ちです。",links:[["連盟 大会予定表（PDF）","https://www.soft-tennis.com/shizuoka/top/t1_plan/20260718_26-yotei_9-3.pdf"]]},
+ {pref:"愛知",region:"中部・北陸",status:"結果未掲載",tname:"令和8年度 愛知県小学生選手権大会（地区予選→県大会）",date:"地区予選 2026年10〜11月／県大会 12月予定",venue:"",reps:[],evidence:"地区予選の実施を確認。県大会は12月予定で、県代表は未決定とみられます。",links:[["連盟トップ","https://softtennis-aichi.com/"]]},
+ {pref:"三重",region:"近畿",status:"情報未発見",tname:"2026年の大会名未確認（第44回三重県小学生選手権大会と推定）",date:"",venue:"",reps:[],evidence:"連盟サイトで2026年（第44回）の結果が見つかりませんでした。",links:[]},
+ {pref:"滋賀",region:"近畿",status:"要確認",tname:"第43回滋賀県ジュニアソフトテニス選手権大会（選考候補）",date:"2026年4月26日",venue:"",reps:[["男子1位","森耕太郎・前川晴翔"],["女子1位","赤尾祐理子・井上結月"]],evidence:"結果PDF内に全日本・近畿への言及なし。「第43回」は県ジュニア選手権自体の回数の可能性があり、第43回全日本の予選かどうか未確定です。",links:[["結果PDF","https://softtennis-shiga.com/wp-content/uploads/2026/05/%E7%AC%AC43%E5%9B%9E%E6%BB%8B%E8%B3%80%E7%9C%8C%E3%82%B8%E3%83%A5%E3%83%8B%E3%82%A2%E3%82%BD%E3%83%95%E3%83%88%E3%83%86%E3%83%8B%E3%82%B9%E9%81%B8%E6%89%8B%E6%A8%A9%E5%A4%A7%E4%BC%9A_%E7%B5%90%E6%9E%9C.pdf"]]},
+ {pref:"京都",region:"近畿",status:"要確認",tname:"2026年度京都府小学生ソフトテニス選手権大会",date:"2026年5月9日",venue:"丹波自然運動公園",reps:[["男子1位","吉田悠人・山中翔馬"],["女子1位","五十嵐菜陽・西川るな"]],evidence:"2026年PDFの注記は「男女8ペアは2026年7月に開催の近畿小学生大会に出場します」のみで全日本への言及なし。前年PDFには全日本出場の明記があった点が異なります。",links:[["結果PDF","http://www.soft-tennis.com/kyoto/20260509_Syogakusei.pdf"]]},
+ {pref:"大阪",region:"近畿",status:"要確認",tname:"令和8年度 大阪府小学生春季選手権大会",date:"2026年5月9日",venue:"金岡公園",reps:[],evidence:"要項内の言及は「近畿大会出場」のみで全日本への言及なし。結果PDFは未発見です。",links:[["要項PDF","https://oesta.jp/wp-content/uploads/2026/05/2026_春季大会.pdf"]]},
+ {pref:"兵庫",region:"近畿",status:"要確認",tname:"令和8年度 兵庫県小学生選手権大会",date:"2026年5月9日",venue:"三木市吉川総合運動公園",reps:[["男子1位","宮下裕成・川口緋仁"]],evidence:"男子結果PDF・要項PDFともに全日本・近畿への言及なし。女子結果PDFは未発見です。",links:[["結果PDF（男子の部）","https://softtennis-hyogo.com/wp-content/uploads/2026/05/f38f903f64ca09fb1691dcd638276568.pdf"]]},
+ {pref:"奈良",region:"近畿",status:"要確認",tname:"令和8年度奈良県小学生ソフトテニス選手権大会",date:"2026年5月17日",venue:"明日香",reps:[["男子優勝","松本・井上（王寺）"]],evidence:"大会情報サイトに「小学生選手権大会（近畿・全国予選）」と記載あり。連盟の結果PDFは未発見です。",links:[]},
+ {pref:"和歌山",region:"近畿",status:"要確認",tname:"第43回和歌山県小学生ソフトテニス選手権大会 兼 第34回近畿小学生ソフトテニス選手権大会 県予選会",date:"2026年5月10日",venue:"金屋テニス公園",reps:[["男子1位","前陽人・芝幸音"],["女子1位","谷口結華・片山紗帆"]],evidence:"文書内の注記は「上記8ペアは近畿小学生ソフトテニス選手権大会へ出場」のみで、全日本への言及はありません。",links:[["結果PDF","https://soft-tennis.com/wakayama/60jr/60_2026/2026_5_10_wsta_jr_dai43_kennsennsyuken_kekka.pdf"]]},
+ {pref:"鳥取",region:"中国・四国",status:"結果未掲載",tname:"全日本小学生選手権大会 県予選",date:"2026年6月6日",venue:"赤碕総合運動公園",reps:[],evidence:"要項PDFに「全日本小学生選手権大会県予選」「予選通過 全日本の個人戦・団体戦…男女とも個人戦の上位4組」と明記。結果の掲載は未確認です。",links:[["要項PDF","https://www.soft-tennis.com/tottori/guideline/2026/2026all_260329.pdf"]]},
+ {pref:"島根",region:"中国・四国",status:"結果未掲載",tname:"第43回島根県小学生ソフトテニス選手権大会（兼 全日本小学生選手権大会県予選会）",date:"2026年7月12日",venue:"出雲市浜山公園",reps:[],evidence:"連盟の日程PDFに同大会名・日付・会場を明記。結果ページの所在は未確認です。",links:[["日程PDF","https://www.shimane-sta.com/tournament/file2/1864.pdf"]]},
+ {pref:"岡山",region:"中国・四国",status:"要確認",tname:"全日本小学生選手権大会岡山県予選会（玉野市予約表の表記）／県連盟新着では「西日本小学生ソフトテニス選手権岡山県予選・研修大会」と表記",date:"2026年5月31日",venue:"玉野市",reps:[],evidence:"玉野市予約表と県連盟新着で同日の大会名が食い違います。候補PDFにも大会名・日付の表記がなく、紐付けが未確認です。",links:[["候補PDF","https://www.soft-tennis.com/okayama/pdf/2026_05_16.pdf"]]},
+ {pref:"広島",region:"中国・四国",status:"結果未掲載",tname:"第43回 全国小学生選手権大会広島県予選会",date:"2026年11月21日",venue:"やまみ三原運動公園",reps:[],evidence:"県連盟の大会予定表に同大会名・日付・会場を明記。クラブ投稿で開催を確認。公式結果は未掲載です。",links:[["大会予定表（PDF）","https://www.soft-tennis.com/hiroshima/SCH/2026hiroshimasch0315.pdf"]]},
+ {pref:"山口",region:"中国・四国",status:"確認済み",tname:"令和8年度山口県秋季小学生ソフトテニス選手権大会 兼 第43回全日本小学生選手権大会県予選会",date:"2026年11月3日",venue:"ゼオンアリーナ周南",reps:[["男子1位","國弘直秀・松永幸大"],["女子1位","上村陽葵・味村渚央莉"]],evidence:"大会結果一覧に大会正式名を明記。結果PDF本文と入賞者PDF（男女1〜4位）を確認しました。",links:[["結果PDF","http://yssr-z-8823.org/img/file443.pdf"],["入賞者PDF","http://yssr-z-8823.org/img/file444.pdf"],["結果一覧","http://yssr-z-8823.org/report1.html"]]},
+ {pref:"徳島",region:"中国・四国",status:"要確認",tname:"令和8年度徳島県ソフトテニス選手権 小学生大会",date:"2026年5月9日",venue:"むつみセンターコート",reps:[["男子A優勝","藤本凜・石川陸斗（読み取り要再確認）"],["女子A優勝","藤井葵生・中野美月"]],evidence:"結果PDFに全日本への言及なし。「上位4ペアは西日本小学生選手権大会へ」「上位8ペアは四国小学生選手権大会へ」のみ。前年は同大会が全日本予選を兼ねていました。",links:[["結果PDF","http://www.soft-tennis.com/tokushima/2017new/a260525.pdf"]]},
+ {pref:"香川",region:"中国・四国",status:"要確認",tname:"全日本小学生選手権大会県予選会に当たる大会が2026年度日程にありません",date:"",venue:"",reps:[],evidence:"大会情報サイトの香川ページにある2026年度大会一覧（59大会）に、全日本小学生予選に当たる大会名なし。代表決定方法が不明です。",links:[["県連盟サイト","https://softtennis-kagawa.com/"]]},
+ {pref:"愛媛",region:"中国・四国",status:"結果未掲載",tname:"全日本小学生ソフトテニス選手権 愛媛県予選",date:"2026年12月26日（予定・未開催）",venue:"",reps:[],evidence:"大会情報サイトの愛媛ページ「これからの大会」に「12/26 全日本小学生ソフトテニス選手権愛媛県予選」と明記。開催後に結果を確認します。",links:[["県連盟サイト","https://ehimekenn-softtennis-rennmei.com"]]},
+ {pref:"高知",region:"中国・四国",status:"要確認",tname:"西日本・全日本小学生ソフトテニス大会選考会",date:"2026年8月9日",venue:"高知市東部総合運動場",reps:[],evidence:"日程表に「8月9日 西日本・全日本小学生ソフトテニス大会選考会」と明記。結果は未発見。12月5日にも「全日本選手権大会小学生選考会」があり、どちらが第43回代表決定か不明です。",links:[["日程PDF","https://soft-tennis.com/kouchi/nittei/kochista-2026-nittei.pdf"]]},
+ {pref:"福岡",region:"九州・沖縄",status:"結果未掲載",tname:"第43回全日本小学生選手権大会 福岡県予選会",date:"2026年12月6日",venue:"直方西部運動公園",reps:[],evidence:"要項PDFに大会名・日付・会場を明記。県連盟の結果一覧には本予選の結果掲載なし（開催直後）。",links:[["要項PDF","https://www.fukuoka-sta.jp/taikaiyoukou_data/2026/20261206No43AllJrinFukuoka.pdf"]]},
+ {pref:"佐賀",region:"九州・沖縄",status:"結果未掲載",tname:"全日本小学生選手権大会 県予選会",date:"2026年12月5日",venue:"佐賀県立森林公園",reps:[],evidence:"要項PDFに大会名・日付・会場を明記。県連盟の新着一覧に本予選の結果掲載なし（開催直後）。",links:[["要項PDF","https://saga-sta.com/wp-content/uploads/2026/03/◆R8大会要項0314.pdf"]]},
+ {pref:"長崎",region:"九州・沖縄",status:"要確認",tname:"第43回全日本小学生ソフトテニス選手権大会 長崎県予選会",date:"2026年11月21日",venue:"ベネックス総合運動公園 かきどまり庭球場",reps:[["男子優勝","新倫太郎・橋本湊心"],["女子優勝","島内虹美・芳野夏帆"]],evidence:"まとめページに「男女とも上位4ペアが、2027年3月25日〜28日に千葉県千葉市で開かれる第43回全日本小学生選手権大会への出場権を得ます」と記載。県連盟の大会記録ページの公式結果本文を開けていないため要確認です。",links:[["結果まとめページ","https://www.sportzorg24.tv/soft-tennis-nagasaki-shogakusei-yosen-2026/"],["県連盟 大会記録","https://pref-softtennis.com/record/"]]},
+ {pref:"熊本",region:"九州・沖縄",status:"結果未掲載",tname:"全日本小学生選手権大会 熊本県予選会",date:"2026年12月6日",venue:"熊本県民総合運動公園",reps:[],evidence:"要項PDFに「男女上位4ペアは、令和9年3月25日〜28日に千葉県千葉市で開催される全日本小学生選手権大会に出場する」と明記。結果は見つかっていません（開催直後）。",links:[["要項PDF","https://guideline.ksta.website/wp-content/uploads/2026/04/%E4%BB%A4%E5%92%8C%EF%BC%98%E5%B9%B4%E5%BA%A6%E5%A4%A7%E4%BC%9A%E8%A6%81%E9%A0%85-2.pdf"]]},
+ {pref:"大分",region:"九州・沖縄",status:"要確認",tname:"12月20日の県予選会（「第26回全国小学生大会予選会」とも「第25回全国小学生大会予選会」とも表記され、名称未確定）",date:"2026年12月20日（予定・未開催）",venue:"豊後大野市・豊後企画テニスコート",reps:[],evidence:"クラブ告知に「上位4ペアが3月25日〜28日 千葉県の全国大会へ」とありますが、大会名の表記が資料ごとに食い違うため、全日本予選か別大会（全国小学生大会）の予選か、公式資料で区別できていません。開催後に正式名を確認します。",links:[]},
+ {pref:"宮崎",region:"九州・沖縄",status:"結果未掲載",tname:"令和8年度第81回県下小学生ソフトテニス選手権大会 兼 第43回全日本小学生ソフトテニス選手権予選会",date:"2026年12月6日",venue:"ダンロップテニスコート（都城運動公園）",reps:[],evidence:"県連盟トップに大会名・日付・会場の案内を明記。同ページに結果セクションなし（開催直後）。",links:[["県連盟トップ","https://www.soft-tennis.com/miyazaki/"]]},
+ {pref:"鹿児島",region:"九州・沖縄",status:"結果未掲載",tname:"全国小学生選手権大会予選",date:"2026年11月28日",venue:"",reps:[],evidence:"日程PDF内で3月25日〜28日の千葉大会を「全国小学生選手権大会」、3月29日〜31日の千葉大会を「全国小学生大会」と書き分けており、11月28日は前者（＝第43回全日本）の予選と判断できます。公式結果は見つかっていません。",links:[["大会日程PDF","http://www.soft-tennis.com/kagoshima/2026'taikainittei.pdf"]]},
+ {pref:"沖縄",region:"九州・沖縄",status:"確認済み",tname:"第43回全日本小学生ソフトテニス選手権大会・県予選",date:"2026年10月10日",venue:"沖縄県総合運動公園",reps:[["男子優勝","島袋翔祐真・平良光希"],["女子優勝","前原花咲・当山緋莉"]],evidence:"県連盟の結果ページに大会名・日時・場所と入賞者一覧を明記。派遣対象は経験者クラスです。",links:[["結果一覧（連盟公式）","https://softtennis-okinawa.com/user.php?CMD=101991800000760"]]}
+];
+
+var BADGE = {"確認済み":"b-ok","結果未掲載":"b-pend","情報未発見":"b-none","要確認":"b-check"};
+var state = { q:"", region:"all", status:null };
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function cardHTML(d){
+  var reps = "";
+  if(d.reps.length){
+    reps = '<div class="reps"><div class="rt">入賞ペア（判明分）</div>' + d.reps.map(function(r){ return "<p><b>"+esc(r[0])+"：</b>"+esc(r[1])+"</p>"; }).join("") + "</div>";
+  }
+  var kv = "";
+  if(d.date){ kv += "<div>📅 <b>"+esc(d.date)+"</b></div>"; }
+  if(d.venue){ kv += "<div>📍 "+esc(d.venue)+"</div>"; }
+  var links = "";
+  if(d.links.length){
+    links = '<div class="links">' + d.links.map(function(l,i){ return '<a class="btn'+(i>0?" sub":"")+'" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+' ↗</a>'; }).join("") + "</div>";
+  } else {
+    links = '<div class="links"><span class="nolink">結果リンクはまだありません</span></div>';
+  }
+  return '<article class="card'+(d.status==="確認済み"?" confirmed":"")+'">'
+    + '<div class="card-head"><div class="pref">'+esc(d.pref)+'</div><span class="badge '+BADGE[d.status]+'">'+esc(d.status)+'</span></div>'
+    + '<div class="tname">'+esc(d.tname)+'</div>'
+    + (kv ? '<div class="kv">'+kv+'</div>' : "")
+    + reps
+    + '<div class="evidence">'+esc(d.evidence)+'</div>'
+    + links + "</article>";
+}
+
+function render(){
+  var host = document.getElementById("sections");
+  var html = "", shown = 0;
+  REGIONS.forEach(function(r){
+    if(state.region !== "all" && state.region !== r) return;
+    var items = DATA.filter(function(d){
+      if(d.region !== r) return false;
+      if(state.status && d.status !== state.status) return false;
+      if(state.q){
+        var hay = (d.pref+" "+d.tname+" "+d.date+" "+d.venue+" "+d.reps.map(function(x){return x.join(" ");}).join(" ")).toLowerCase();
+        if(hay.indexOf(state.q.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+    if(!items.length) return;
+    shown += items.length;
+    html += '<section class="region"><h2>'+esc(r)+'<span class="rcount">'+items.length+'県</span></h2><div class="grid">'+items.map(cardHTML).join("")+"</div></section>";
+  });
+  host.innerHTML = html;
+  document.getElementById("emptyBox").style.display = shown ? "none" : "block";
+  var label = "全47県を表示中";
+  if(shown !== 47){ label = "<b>"+shown+"県</b>を表示中（全47県）"; }
+  if(state.status){ label += " ／ ステータス："+esc(state.status); }
+  document.getElementById("countLine").innerHTML = label;
+}
+
+document.getElementById("q").addEventListener("input", function(e){ state.q = e.target.value.trim(); render(); });
+document.querySelectorAll("#regionChips .chip").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("#regionChips .chip").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    state.region = btn.getAttribute("data-region");
+    render();
+  });
+});
+document.querySelectorAll("[data-status-filter]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var s = btn.getAttribute("data-status-filter");
+    var on = state.status === s;
+    state.status = on ? null : s;
+    document.querySelectorAll("[data-status-filter]").forEach(function(b){ b.setAttribute("aria-pressed", (!on && b===btn) ? "true" : "false"); });
+    render();
+    document.getElementById("list").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+render();
+</script>
+</body>
+</html>
